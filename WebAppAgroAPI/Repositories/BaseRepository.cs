@@ -26,7 +26,7 @@ namespace WebAppAgroAPI.Repositories
         {
            T? existingEntity = await GetAsync(id);
             if (existingEntity == null) return false;
-            _dbSet?.Remove(existingEntity);
+            _dbSet.Remove(existingEntity);
             return true;
         }
 
