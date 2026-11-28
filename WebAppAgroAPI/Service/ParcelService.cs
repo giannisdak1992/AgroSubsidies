@@ -31,8 +31,8 @@ namespace WebAppAgroAPI.Service
                 {
                     ParcelCode = parcelInsertDTO.ParcelCode!,
                     Area = parcelInsertDTO.Area,
-                    CropType = parcelInsertDTO.CropType!,
-                    OwnershipType = parcelInsertDTO.OwnershipType!,
+                    CropType = parcelInsertDTO.CropType!.Value,
+                    OwnershipType = parcelInsertDTO.OwnershipType!.Value,
                     RegionalUnitId = parcelInsertDTO.RegionalUnitId,
                     FarmerId = farmer.Id,
                 };

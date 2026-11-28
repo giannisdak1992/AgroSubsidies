@@ -20,9 +20,9 @@ namespace WebAppAgroAPI.DTO
         public int RegionalUnitId { get; set; }
 
         [Required(ErrorMessage = "Crop type is required")]
-        public CropType CropType { get; set; }
+        public CropType? CropType { get; set; }
 
         [Required(ErrorMessage = "Ownership type is required")]
-        public OwnershipType OwnershipType { get; set; }
+        public OwnershipType? OwnershipType { get; set; }
     }
 }
