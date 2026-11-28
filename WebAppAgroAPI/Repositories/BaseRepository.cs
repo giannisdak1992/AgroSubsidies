@@ -6,7 +6,7 @@ namespace WebAppAgroAPI.Repositories
 {
     public abstract class BaseRepository<T> : IBaseRepository<T> where T : class
     {
-        public readonly AgroSubsidiesAppDbContext _context;
+        protected readonly AgroSubsidiesAppDbContext _context;
         private readonly DbSet<T> _dbSet;
 
         protected BaseRepository(AgroSubsidiesAppDbContext context)
