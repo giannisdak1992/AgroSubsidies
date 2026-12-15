@@ -1,7 +1,9 @@
 ﻿using Serilog;
 using System.Linq.Expressions;
+using WebAppAgroAPI.Core;
 using WebAppAgroAPI.Data;
 using WebAppAgroAPI.DTO;
+using WebAppAgroAPI.Exceptions;
 using WebAppAgroAPI.Models;
 using WebAppAgroAPI.Repositories;
 using WebAppAgroAPI.Security;
@@ -38,6 +40,11 @@ namespace WebAppAgroAPI.Service
                     return null;
                 }
                 _logger.LogInformation("User {Username} found and verified.", user.Username);
+
+                if (!user.IsActive || user.UserStatus == UserStatus.Suspended)
+                {
+                    throw new EntityNotAuthorizedException("User", "Your account is not active.");
+                }
 
                 return user;
                     

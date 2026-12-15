@@ -186,7 +186,7 @@ namespace WebAppAgroAPI.DTO
                     Lastname = signupDTO.Lastname!,
                     Password = EncryptionUtil.Encrypt(signupDTO.Password!),
                     UserRole = UserRole.Farmer,
-                    UserStatus = UserStatus.Pending
+                    UserStatus = UserStatus.Approved
                 };
 
                

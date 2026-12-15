@@ -36,7 +36,7 @@ namespace WebAppAgroAPI.Controllers
             });
         }
 
-        [Authorize(Roles = "Employee")]
+        [Authorize(Roles = "Admin,Employee")]
         [HttpGet("farmer/{farmerId}")] //api/parcel/farmer/1
         public async Task<IActionResult> GetParcelsByFarmerId(int farmerId)
         {
@@ -44,7 +44,7 @@ namespace WebAppAgroAPI.Controllers
             return Ok(parcels);
         }
 
-        [Authorize(Roles = "Employee")]
+        [Authorize(Roles = "Admin,Employee")]
         [HttpGet("{parcelId}")] //api/parcel/1
         public async Task<IActionResult> GetParcelWithDetails(int parcelId)
         {
@@ -52,7 +52,7 @@ namespace WebAppAgroAPI.Controllers
             return Ok(parcel);
         }
 
-        [Authorize(Roles = "Employee")]
+        [Authorize(Roles = "Admin,Employee")]
         [HttpGet]
         public async Task<IActionResult> GetAllParcels ( [FromQuery] int pageNumber, [FromQuery] int pageSize, [FromQuery] ParcelFiltersDTO parcelFiltersDTO)
         {
@@ -88,7 +88,7 @@ namespace WebAppAgroAPI.Controllers
             var parcels = await _parcelService.GetMyParcelsAsync(userId);
             return Ok(parcels);
         }
-        [Authorize(Roles = "Employee")]
+        [Authorize(Roles = "Admin,Employee")]
         [HttpGet("statistics")]
         public async Task<IActionResult> GetParcelStatistics()
         {

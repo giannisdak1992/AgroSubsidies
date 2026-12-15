@@ -2,9 +2,7 @@
 {
     public enum UserStatus
     {
-        Pending,
         Approved,
-        Rejected,
         Suspended
     }
 }
