@@ -1,6 +1,4 @@
-﻿using Serilog;
-using System.Xml;
-using WebAppAgroAPI.Core;
+﻿using WebAppAgroAPI.Core;
 using WebAppAgroAPI.Data;
 using WebAppAgroAPI.DTO;
 using WebAppAgroAPI.Exceptions;
@@ -11,10 +9,11 @@ namespace WebAppAgroAPI.Service
     public class SubsidyApplicationService : ISubsidyApplicationService
     {
         private readonly IUnitOfWork _unitOfWork;
-        private readonly ILogger<SubsidyApplicationService> _logger = new LoggerFactory().AddSerilog().CreateLogger<SubsidyApplicationService>();
-        public SubsidyApplicationService(IUnitOfWork unitOfWork) 
+        private readonly ILogger<SubsidyApplicationService> _logger;
+        public SubsidyApplicationService(IUnitOfWork unitOfWork, ILogger<SubsidyApplicationService> logger) 
         { 
             _unitOfWork = unitOfWork;
+            _logger = logger;
         }
         public async Task<SubsidyApplicationResponseDTO> SubmitApplicationAsync(int userId, SubsidyApplicationInsertDTO dto)
         {
@@ -315,7 +314,7 @@ namespace WebAppAgroAPI.Service
                 "Subsidy Application {ApplicationId} evaluated with status {Status} for Farmer {FarmerId}.",
                 subsidyApplication.Id,
                 subsidyApplication.ApplicationStatus,
-                farmer.Id); _logger.LogInformation("Subsidy Application {ApplicationId} is successfully submitted for Farmer {FarmerId}.", subsidyApplication.Id, farmer.Id);
+                farmer.Id);
 
             SubsidyApplicationResponseDTO responseDTO = new SubsidyApplicationResponseDTO
             {

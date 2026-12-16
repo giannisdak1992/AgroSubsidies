@@ -2,15 +2,12 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
-using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json.Serialization;
 using WebAppAgroAPI.Configuration;
 using WebAppAgroAPI.Data;
-using WebAppAgroAPI.DTO;
 using WebAppAgroAPI.Exceptions;
 using WebAppAgroAPI.Repositories;
-using WebAppAgroAPI.Security;
 using WebAppAgroAPI.Service;
 
 namespace WebAppAgroAPI
@@ -20,14 +17,6 @@ namespace WebAppAgroAPI
         public static void Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
-
-            //Console.WriteLine(EncryptionUtil.Encrypt("Admin123@"));
-            //byte[] keyBytes = RandomNumberGenerator.GetBytes(64);
-
-            //string secretKey = Convert.ToBase64String(keyBytes);
-
-            //Console.WriteLine(secretKey);
-
             var connString = builder.Configuration.GetConnectionString("DefaultConnection");
             builder.Services.AddDbContext<AgroSubsidiesAppDbContext>(options => options.UseSqlServer(connString));
             //register JwtService

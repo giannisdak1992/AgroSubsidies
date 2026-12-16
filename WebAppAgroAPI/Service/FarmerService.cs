@@ -1,23 +1,23 @@
-﻿using Serilog;
-using System.Linq.Expressions;
+﻿using System.Linq.Expressions;
 using WebAppAgroAPI.Core;
 using WebAppAgroAPI.Data;
+using WebAppAgroAPI.DTO;
 using WebAppAgroAPI.Exceptions;
 using WebAppAgroAPI.Models;
 using WebAppAgroAPI.Repositories;
 using WebAppAgroAPI.Security;
-using WebAppAgroAPI.Service;
 
-namespace WebAppAgroAPI.DTO
+namespace WebAppAgroAPI.Service
 {
     public class FarmerService : IFarmerService
     {
         private readonly IUnitOfWork _unitOfWork;
-        private readonly ILogger<FarmerService> _logger = new LoggerFactory().AddSerilog().CreateLogger<FarmerService>();
+        private readonly ILogger<FarmerService> _logger; 
 
-        public FarmerService(IUnitOfWork unitOfWork)
+        public FarmerService(IUnitOfWork unitOfWork, ILogger<FarmerService> logger)
         {
             _unitOfWork = unitOfWork;
+            _logger = logger;
         }
         public async Task<PaginatedResult<FarmerResponseDTO>> GetAllFarmersFilteredPaginatedAsync(
         int pageNumber,
@@ -214,7 +214,7 @@ namespace WebAppAgroAPI.DTO
                     PhoneNumber = newFarmer.PhoneNumber,
                 };
 
-                _logger.LogInformation("Farmer with TaxId {TaxId} registered successfully.", newFarmer.TaxIdentificationNumber);
+                _logger.LogInformation("Farmer {FarmerId} registered successfully.", newFarmer.Id);
 
                 return dto;
             }

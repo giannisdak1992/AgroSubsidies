@@ -1,5 +1,4 @@
-﻿using Serilog;
-using System.Linq.Expressions;
+﻿using System.Linq.Expressions;
 using WebAppAgroAPI.Data;
 using WebAppAgroAPI.DTO;
 using WebAppAgroAPI.Exceptions;
@@ -11,11 +10,12 @@ namespace WebAppAgroAPI.Service
     public class ParcelService : IParcelService
     {
         private readonly IUnitOfWork _unitOfWork;
-        private readonly ILogger<ParcelService> _logger = new LoggerFactory().AddSerilog().CreateLogger<ParcelService>();
+        private readonly ILogger<ParcelService> _logger;
 
-        public ParcelService(IUnitOfWork unitOfWork)
+        public ParcelService(IUnitOfWork unitOfWork, ILogger<ParcelService> logger)
         {
             _unitOfWork = unitOfWork;
+            _logger = logger;
         }
         public async Task<ParcelResponseDTO> AddParcelAsync(int userId, ParcelInsertDTO parcelInsertDTO)
         {
