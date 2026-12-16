@@ -42,6 +42,11 @@ namespace WebAppAgroAPI.Service
 
                 // finding the assosiated parcelId from parcel repository. react sends ids
 
+                if (dto.SubsidyType == null)
+                {
+                    throw new InvalidArgumentException("SubsidyApplication", "SubsidyType cannot be null.");
+                }
+
                 var parcels = new List<Parcel>();
 
                
@@ -59,13 +64,17 @@ namespace WebAppAgroAPI.Service
                         throw new EntityNotAuthorizedException("Farmer", $"Farmer with farmerId {farmer.Id} is not authorized.");
                     }
 
+                    bool hasActiveApplication = await _unitOfWork.SubsidyApplicationRepository.HasActiveApplicationAsync(parcelId, dto.SubsidyType.Value);
+
+                    if (hasActiveApplication)
+                    {
+                        throw new EntityAlreadyExistsException("SubsidyApplication", $"Parcel {parcelId} already has an active {dto.SubsidyType} application.");
+                    }
+
                     parcels.Add(parcel);
                 }
                
-                if (dto.SubsidyType == null)
-                {
-                    throw new InvalidArgumentException("SubsidyApplication", "SubsidyType cannot be null.");
-                }
+               
                 SubsidyApplication subsidyApplication = new SubsidyApplication
                 {
                     FarmerId = farmer.Id,
@@ -326,6 +335,8 @@ namespace WebAppAgroAPI.Service
                 RejectionReason = subsidyApplication.RejectionReason
             };
             return responseDTO;
-        }      
+
+        }
+        
     }
 }

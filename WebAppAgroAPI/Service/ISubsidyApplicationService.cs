@@ -1,4 +1,5 @@
-﻿using WebAppAgroAPI.Data;
+﻿using WebAppAgroAPI.Core;
+using WebAppAgroAPI.Data;
 using WebAppAgroAPI.DTO;
 
 namespace WebAppAgroAPI.Service
@@ -12,5 +13,6 @@ namespace WebAppAgroAPI.Service
         Task<IEnumerable<SubsidyApplicationResponseDTO>> GetMyApplicationsAsync(int userId);
 
         Task<SubsidyApplicationResponseDTO> EvaluateApplicationAsync(int applicationId);
+
     }
 }
