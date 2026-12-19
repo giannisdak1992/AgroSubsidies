@@ -164,7 +164,16 @@ namespace WebAppAgroAPI.Service
         {
             try
             {
+                DateOnly today = DateOnly.FromDateTime(DateTime.UtcNow);
+                DateOnly latestAllowedBirthdate = today.AddYears(-18);
+
+                if (signupDTO.DateOfBirth > latestAllowedBirthdate )
+                {
+                    throw new InvalidArgumentException("Farmer", "Farmer must be at least 18 years old.");
+                }
+
                 User? existingUser = await _unitOfWork.UserRepository.GetByUsernameAsync(signupDTO.Username!);
+
                 if (existingUser != null)
                 {
                     throw new EntityAlreadyExistsException("User", $"User with username {signupDTO.Username} already exists");
