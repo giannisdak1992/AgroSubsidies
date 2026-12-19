@@ -1,4 +1,5 @@
-﻿using WebAppAgroAPI.Core;
+﻿using System.Xml;
+using WebAppAgroAPI.Core;
 using WebAppAgroAPI.Data;
 using WebAppAgroAPI.DTO;
 using WebAppAgroAPI.Exceptions;
@@ -35,9 +36,14 @@ namespace WebAppAgroAPI.Service
 
                 }
 
+                if (dto.SubsidyType == SubsidyType.Livestock)
+                {
+                    throw new InvalidArgumentException("SubsidyApplication", "Livestock subsidy is not yet supported");
+                }
+
                 if (dto.ParcelIds.Count != dto.ParcelIds.Distinct().Count()) //compare total values with the distinct values. if they are not equal then we have duplicate value
                 {
-                    throw new InvalidArgumentException("SubsidyApplication", "Duplicate parcels are now allowed.");
+                    throw new InvalidArgumentException("SubsidyApplication", "Duplicate parcels are not allowed.");
                 }
 
                 // finding the assosiated parcelId from parcel repository. react sends ids
