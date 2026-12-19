@@ -27,6 +27,11 @@ namespace WebAppAgroAPI.Service
                     throw new EntityNotFoundException("Farmer", $"Farmer associated with userId {userId} was not found.");
                 }
 
+                if ( await _unitOfWork.ParcelRepository.GetParcelByCodeAsync(parcelInsertDTO.ParcelCode!) != null)
+                {
+                    throw new EntityAlreadyExistsException("Parcel", $"Parcel with code {parcelInsertDTO.ParcelCode} already exists.");
+                }
+
                 var newParcel = new Parcel
                 {
                     ParcelCode = parcelInsertDTO.ParcelCode!,
@@ -36,6 +41,7 @@ namespace WebAppAgroAPI.Service
                     RegionalUnitId = parcelInsertDTO.RegionalUnitId,
                     FarmerId = farmer.Id,
                 };
+
 
                 await _unitOfWork.ParcelRepository.AddAsync(newParcel);
                 bool saved = await _unitOfWork.SaveAsync();

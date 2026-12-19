@@ -8,6 +8,7 @@ namespace WebAppAgroAPI.Repositories
     {
         Task<IEnumerable<Parcel>> GetParcelsByFarmerIdAsync(int farmerId);
 
+        Task<Parcel?> GetParcelByCodeAsyn(string parcelCode);
         Task<Parcel?> GetParcelWithDetailsAsync(int parcelId);
 
         Task<IEnumerable<ParcelStatisticsResult>> GetParcelStatisticsResultsAsync();
