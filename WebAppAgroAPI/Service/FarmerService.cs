@@ -179,11 +179,22 @@ namespace WebAppAgroAPI.Service
                     throw new EntityAlreadyExistsException("User", $"User with username {signupDTO.Username} already exists");
                 }
 
+                if (await _unitOfWork.UserRepository.GetByEmailAsync(signupDTO.Email!) != null)
+                {
+                    throw new EntityAlreadyExistsException("User", $"User with email {signupDTO.Email} already exists");
+                }
+
                 Farmer? existingFarmer = await _unitOfWork.FarmerRepository.GetFarmerByTaxIdAsync(signupDTO.TaxIdentificationNumber!);
 
                 if (existingFarmer != null)
                 {
                     throw new EntityAlreadyExistsException("Farmer", $"Farmer with taxId {signupDTO.TaxIdentificationNumber} already exists");
+
+                }
+
+                if(await _unitOfWork.FarmerRepository.GetFarmerByPhoneNumberAsync(signupDTO.PhoneNumber!) != null)
+                {
+                    throw new EntityAlreadyExistsException("Farmer", $"Farmer with phonenumber {signupDTO.PhoneNumber} already exists");
 
                 }
 

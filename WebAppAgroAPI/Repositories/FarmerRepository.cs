@@ -63,5 +63,10 @@ namespace WebAppAgroAPI.Repositories
                 PageSize = pageSize
             };
         }
+
+        public async Task<Farmer?> GetFarmerByPhoneNumberAsync(string phoneNumber)
+        {
+            return await _context.Farmers.SingleOrDefaultAsync(f => f.PhoneNumber == phoneNumber);
+        }
     }
 }
