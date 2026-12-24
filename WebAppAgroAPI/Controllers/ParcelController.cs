@@ -54,7 +54,7 @@ namespace WebAppAgroAPI.Controllers
 
         [Authorize(Roles = "Admin,Employee")]
         [HttpGet]
-        public async Task<IActionResult> GetAllParcels ( [FromQuery] int pageNumber, [FromQuery] int pageSize, [FromQuery] ParcelFiltersDTO parcelFiltersDTO)
+        public async Task<IActionResult> GetAllParcels ( [FromQuery] ParcelFiltersDTO parcelFiltersDTO, [FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10)
         {
             var parcels = await _parcelService.GetAllParcelsFilteredPaginatedAsync(pageNumber, pageSize, parcelFiltersDTO);
             return Ok(parcels);

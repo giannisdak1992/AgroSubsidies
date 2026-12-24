@@ -26,6 +26,15 @@ namespace WebAppAgroAPI.Service
         {
             if (farmerFiltersDTO == null)
             {
+                if (pageNumber < 1)
+                {
+                    throw new InvalidArgumentException("Pagination", "Page number must be at least 1.");
+                }
+
+                if (pageSize < 1 || pageSize > 100)
+                {
+                    throw new InvalidArgumentException("Pagination", "Page size must be between 1 and 100.");
+                }
                 farmerFiltersDTO = new FarmerFiltersDTO();
             }
 
