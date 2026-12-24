@@ -32,6 +32,11 @@ namespace WebAppAgroAPI.Service
                     throw new EntityAlreadyExistsException("Parcel", $"Parcel with code {parcelInsertDTO.ParcelCode} already exists.");
                 }
 
+                if (!await _unitOfWork.ParcelRepository.RegionalUnitExistsAsync(parcelInsertDTO.RegionalUnitId))
+                {
+                    throw new InvalidArgumentException("Parcel", $"Regional Unit with id {parcelInsertDTO.RegionalUnitId} does not exist");
+                }
+
                 var newParcel = new Parcel
                 {
                     ParcelCode = parcelInsertDTO.ParcelCode!,
