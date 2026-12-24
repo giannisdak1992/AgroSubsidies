@@ -1,5 +1,4 @@
-﻿using Serilog;
-using System.Linq.Expressions;
+﻿using System.Linq.Expressions;
 using WebAppAgroAPI.Data;
 using WebAppAgroAPI.DTO;
 using WebAppAgroAPI.Exceptions;
@@ -11,11 +10,12 @@ namespace WebAppAgroAPI.Service
     public class ParcelService : IParcelService
     {
         private readonly IUnitOfWork _unitOfWork;
-        private readonly ILogger<ParcelService> _logger = new LoggerFactory().AddSerilog().CreateLogger<ParcelService>();
+        private readonly ILogger<ParcelService> _logger;
 
-        public ParcelService(IUnitOfWork unitOfWork)
+        public ParcelService(IUnitOfWork unitOfWork, ILogger<ParcelService> logger)
         {
             _unitOfWork = unitOfWork;
+            _logger = logger;
         }
         public async Task<ParcelResponseDTO> AddParcelAsync(int userId, ParcelInsertDTO parcelInsertDTO)
         {
@@ -27,15 +27,26 @@ namespace WebAppAgroAPI.Service
                     throw new EntityNotFoundException("Farmer", $"Farmer associated with userId {userId} was not found.");
                 }
 
+                if ( await _unitOfWork.ParcelRepository.GetParcelByCodeAsync(parcelInsertDTO.ParcelCode!) != null)
+                {
+                    throw new EntityAlreadyExistsException("Parcel", $"Parcel with code {parcelInsertDTO.ParcelCode} already exists.");
+                }
+
+                if (!await _unitOfWork.ParcelRepository.RegionalUnitExistsAsync(parcelInsertDTO.RegionalUnitId))
+                {
+                    throw new InvalidArgumentException("Parcel", $"Regional Unit with id {parcelInsertDTO.RegionalUnitId} does not exist");
+                }
+
                 var newParcel = new Parcel
                 {
                     ParcelCode = parcelInsertDTO.ParcelCode!,
                     Area = parcelInsertDTO.Area,
-                    CropType = parcelInsertDTO.CropType!,
-                    OwnershipType = parcelInsertDTO.OwnershipType!,
+                    CropType = parcelInsertDTO.CropType!.Value,
+                    OwnershipType = parcelInsertDTO.OwnershipType!.Value,
                     RegionalUnitId = parcelInsertDTO.RegionalUnitId,
                     FarmerId = farmer.Id,
                 };
+
 
                 await _unitOfWork.ParcelRepository.AddAsync(newParcel);
                 bool saved = await _unitOfWork.SaveAsync();
@@ -79,6 +90,15 @@ namespace WebAppAgroAPI.Service
         {
             if (parcelFiltersDTO == null)
             {
+                if (pageNumber < 1)
+                {
+                    throw new InvalidArgumentException("Pagination", "Page number must be at least 1.");
+                }
+
+                if (pageSize < 1 || pageSize > 100)
+                {
+                    throw new InvalidArgumentException("Pagination", "Page size must be between 1 and 100.");
+                }
                 parcelFiltersDTO = new ParcelFiltersDTO();
             }
 

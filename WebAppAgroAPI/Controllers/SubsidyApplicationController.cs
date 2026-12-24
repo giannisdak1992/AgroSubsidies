@@ -43,7 +43,7 @@ namespace WebAppAgroAPI.Controllers
             return Ok(responseDTO);
         }
 
-        [Authorize(Roles = "Employee")]
+        [Authorize(Roles = "Admin,Employee")]
         [HttpGet("farmer/{farmerId}")]
         public async Task<IActionResult> GetApplicationsByFarmerId(int farmerId)
         {

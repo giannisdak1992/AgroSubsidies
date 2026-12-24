@@ -33,6 +33,14 @@ namespace WebAppAgroAPI.Repositories
                 .FirstOrDefaultAsync(sa => sa.Id == applicationId);
 
         }
-       
+
+        public async Task<bool> HasActiveApplicationAsync(int parcelId, SubsidyType subsidyType)
+        {
+            return await _context.ApplicationParcels.AnyAsync(ap =>
+                ap.ParcelId == parcelId &&
+                ap.SubsidyApplication.SubsidyType == subsidyType &&
+                ap.SubsidyApplication.ApplicationStatus != ApplicationStatus.Rejected);
+        }
+
     }
 }

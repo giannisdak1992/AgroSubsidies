@@ -10,6 +10,8 @@ namespace WebAppAgroAPI.Repositories
 
         Task<User?> GetByUsernameAsync(string username);
 
+        Task<User?> GetByEmailAsync(string email);
+
         Task<PaginatedResult<User>> GetAllUsersFilteredPaginatedAsync(int pageNumber, int pageSize,
             List<Expression<Func<User, bool>>> predicates);
     }

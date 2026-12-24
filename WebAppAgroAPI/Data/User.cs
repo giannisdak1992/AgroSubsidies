@@ -12,14 +12,14 @@ namespace WebAppAgroAPI.Data
             public string Firstname { get; set; } = null!;
             public string Lastname { get; set; } = null!;
             public UserRole UserRole { get; set; }
-        
-            public bool IsActive { get; set; }
+
+            public bool IsActive { get; set; } = true;
 
             /// <summary>
             /// The user's current account status.
-            /// New users are registered with a pending status by default.
+            /// New users are registered with an approved status by default.
             /// </summary>
-            public UserStatus UserStatus { get; set; } = UserStatus.Pending;
+            public UserStatus UserStatus { get; set; } = UserStatus.Approved;
             public virtual Farmer? Farmer { get; set; }
 
             public virtual Employee? Employee { get; set; }

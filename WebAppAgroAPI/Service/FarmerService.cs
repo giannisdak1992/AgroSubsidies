@@ -1,23 +1,23 @@
-﻿using Serilog;
-using System.Linq.Expressions;
+﻿using System.Linq.Expressions;
 using WebAppAgroAPI.Core;
 using WebAppAgroAPI.Data;
+using WebAppAgroAPI.DTO;
 using WebAppAgroAPI.Exceptions;
 using WebAppAgroAPI.Models;
 using WebAppAgroAPI.Repositories;
 using WebAppAgroAPI.Security;
-using WebAppAgroAPI.Service;
 
-namespace WebAppAgroAPI.DTO
+namespace WebAppAgroAPI.Service
 {
     public class FarmerService : IFarmerService
     {
         private readonly IUnitOfWork _unitOfWork;
-        private readonly ILogger<FarmerService> _logger = new LoggerFactory().AddSerilog().CreateLogger<FarmerService>();
+        private readonly ILogger<FarmerService> _logger; 
 
-        public FarmerService(IUnitOfWork unitOfWork)
+        public FarmerService(IUnitOfWork unitOfWork, ILogger<FarmerService> logger)
         {
             _unitOfWork = unitOfWork;
+            _logger = logger;
         }
         public async Task<PaginatedResult<FarmerResponseDTO>> GetAllFarmersFilteredPaginatedAsync(
         int pageNumber,
@@ -26,6 +26,15 @@ namespace WebAppAgroAPI.DTO
         {
             if (farmerFiltersDTO == null)
             {
+                if (pageNumber < 1)
+                {
+                    throw new InvalidArgumentException("Pagination", "Page number must be at least 1.");
+                }
+
+                if (pageSize < 1 || pageSize > 100)
+                {
+                    throw new InvalidArgumentException("Pagination", "Page size must be between 1 and 100.");
+                }
                 farmerFiltersDTO = new FarmerFiltersDTO();
             }
 
@@ -164,10 +173,24 @@ namespace WebAppAgroAPI.DTO
         {
             try
             {
+                DateOnly today = DateOnly.FromDateTime(DateTime.UtcNow);
+                DateOnly latestAllowedBirthdate = today.AddYears(-18);
+
+                if (signupDTO.DateOfBirth > latestAllowedBirthdate )
+                {
+                    throw new InvalidArgumentException("Farmer", "Farmer must be at least 18 years old.");
+                }
+
                 User? existingUser = await _unitOfWork.UserRepository.GetByUsernameAsync(signupDTO.Username!);
+
                 if (existingUser != null)
                 {
                     throw new EntityAlreadyExistsException("User", $"User with username {signupDTO.Username} already exists");
+                }
+
+                if (await _unitOfWork.UserRepository.GetByEmailAsync(signupDTO.Email!) != null)
+                {
+                    throw new EntityAlreadyExistsException("User", $"User with email {signupDTO.Email} already exists");
                 }
 
                 Farmer? existingFarmer = await _unitOfWork.FarmerRepository.GetFarmerByTaxIdAsync(signupDTO.TaxIdentificationNumber!);
@@ -175,6 +198,12 @@ namespace WebAppAgroAPI.DTO
                 if (existingFarmer != null)
                 {
                     throw new EntityAlreadyExistsException("Farmer", $"Farmer with taxId {signupDTO.TaxIdentificationNumber} already exists");
+
+                }
+
+                if(await _unitOfWork.FarmerRepository.GetFarmerByPhoneNumberAsync(signupDTO.PhoneNumber!) != null)
+                {
+                    throw new EntityAlreadyExistsException("Farmer", $"Farmer with phonenumber {signupDTO.PhoneNumber} already exists");
 
                 }
 
@@ -186,7 +215,7 @@ namespace WebAppAgroAPI.DTO
                     Lastname = signupDTO.Lastname!,
                     Password = EncryptionUtil.Encrypt(signupDTO.Password!),
                     UserRole = UserRole.Farmer,
-                    UserStatus = UserStatus.Pending
+                    UserStatus = UserStatus.Approved
                 };
 
                
@@ -214,7 +243,7 @@ namespace WebAppAgroAPI.DTO
                     PhoneNumber = newFarmer.PhoneNumber,
                 };
 
-                _logger.LogInformation("Farmer with TaxId {TaxId} registered successfully.", newFarmer.TaxIdentificationNumber);
+                _logger.LogInformation("Farmer {FarmerId} registered successfully.", newFarmer.Id);
 
                 return dto;
             }

@@ -38,10 +38,8 @@ namespace WebAppAgroAPI.Data
                 entity.Property(e => e.IsActive)
                 .HasDefaultValue(true);
                 entity.Property(e => e.InsertedAt)
-                .ValueGeneratedOnAdd()
                 .HasDefaultValueSql("GETUTCDATE()");
                 entity.Property(e => e.ModifiedAt)
-                .ValueGeneratedOnAddOrUpdate()
                 .HasDefaultValueSql("GETUTCDATE()");
                 entity.HasIndex(e => e.Email, "IX_Users_Email").IsUnique();
                 entity.HasIndex(e => e.Username, "IX_Users_Username").IsUnique();
@@ -51,10 +49,8 @@ namespace WebAppAgroAPI.Data
             {
                 entity.ToTable("Employees");
                 entity.Property(e => e.InsertedAt)
-                .ValueGeneratedOnAdd()
                 .HasDefaultValueSql("GETUTCDATE()");
                 entity.Property(e => e.ModifiedAt)
-                .ValueGeneratedOnAddOrUpdate()
                 .HasDefaultValueSql("GETUTCDATE()");
                 entity.HasIndex(e => e.UserId, "IX_Employees_UserId").IsUnique();
 
@@ -69,10 +65,8 @@ namespace WebAppAgroAPI.Data
             {
                 entity.ToTable("Farmers");
                 entity.Property(e => e.InsertedAt)
-                .ValueGeneratedOnAdd()
                 .HasDefaultValueSql("GETUTCDATE()");
                 entity.Property(e => e.ModifiedAt)
-                .ValueGeneratedOnAddOrUpdate()
                 .HasDefaultValueSql("GETUTCDATE()");
                 entity.HasIndex(e => e.UserId, "IX_Farmers_UserId").IsUnique();
                 entity.HasIndex(e => e.TaxIdentificationNumber, "IX_Farmers_TaxIdentificationNumber").IsUnique();
@@ -236,6 +230,27 @@ namespace WebAppAgroAPI.Data
                 new RegionalUnit { Id = 74, Name = "ΧΙΟΥ" });
             });
 
+        }
+
+        public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+        {
+            DateTime now = DateTime.Now;
+
+            foreach (var entry in ChangeTracker.Entries<BaseEntity>())
+            {
+                if (entry.State == EntityState.Added)
+                {
+                    entry.Entity.InsertedAt = now;
+                    entry.Entity.ModifiedAt = now;
+                }
+                else if (entry.State == EntityState.Modified)
+                {
+                    entry.Entity.ModifiedAt = now;
+                    entry.Property(e => e.InsertedAt).IsModified = false;
+                }
+            }
+
+            return base.SaveChangesAsync(cancellationToken);
         }
 
     }

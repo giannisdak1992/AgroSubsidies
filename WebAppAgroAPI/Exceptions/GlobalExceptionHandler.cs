@@ -21,7 +21,7 @@ namespace WebAppAgroAPI.Exceptions
 
                 EntityNotAuthorizedException => StatusCodes.Status403Forbidden,
 
-                ArgumentException => StatusCodes.Status400BadRequest,
+                InvalidArgumentException => StatusCodes.Status400BadRequest,
 
                 _ => StatusCodes.Status500InternalServerError
             };

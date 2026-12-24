@@ -18,7 +18,7 @@ namespace WebAppAgroAPI.Controllers
             _farmerService = farmerService;
         }
 
-        [Authorize(Roles = "Employee")]
+        [Authorize(Roles = "Admin,Employee")]
         [HttpGet("{farmerId}")] //api/farmer/1
         public async Task<IActionResult> GetFarmerWithUser(int farmerId)
         {
@@ -26,7 +26,7 @@ namespace WebAppAgroAPI.Controllers
             return Ok(farmer);
         }
 
-        [Authorize(Roles = "Employee")]
+        [Authorize(Roles = "Admin,Employee")]
         [HttpGet("taxid/{taxId}")]
         public async Task<IActionResult> GetFarmerByTaxId(string taxId)
         {
@@ -34,9 +34,9 @@ namespace WebAppAgroAPI.Controllers
             return Ok(farmer);
         }
 
-        [Authorize(Roles = "Employee")]
+        [Authorize(Roles = "Admin,Employee")]
         [HttpGet]
-        public async Task<IActionResult> GetAllFarmers([FromQuery] int pageNumber, [FromQuery] int pageSize, [FromQuery] FarmerFiltersDTO farmerFiltersDTO)
+        public async Task<IActionResult> GetAllFarmers([FromQuery] FarmerFiltersDTO farmerFiltersDTO, [FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10)
         {
             var farmers = await _farmerService.GetAllFarmersFilteredPaginatedAsync(pageNumber, pageSize, farmerFiltersDTO);
             return Ok(farmers);

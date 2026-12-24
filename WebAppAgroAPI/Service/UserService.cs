@@ -1,7 +1,8 @@
-﻿using Serilog;
-using System.Linq.Expressions;
+﻿using System.Linq.Expressions;
+using WebAppAgroAPI.Core;
 using WebAppAgroAPI.Data;
 using WebAppAgroAPI.DTO;
+using WebAppAgroAPI.Exceptions;
 using WebAppAgroAPI.Models;
 using WebAppAgroAPI.Repositories;
 using WebAppAgroAPI.Security;
@@ -11,11 +12,12 @@ namespace WebAppAgroAPI.Service
     public class UserService : IUserService
     {
         private readonly IUnitOfWork _unitOfWork;
-        private readonly ILogger<UserService> _logger = new LoggerFactory().AddSerilog().CreateLogger<UserService>();
+        private readonly ILogger<UserService> _logger;
       
-        public UserService(IUnitOfWork unitOfWork)
+        public UserService(IUnitOfWork unitOfWork, ILogger<UserService> logger)
         {
             _unitOfWork = unitOfWork;
+            _logger = logger;
         }
 
         public async Task<User?> VerifyAndGetUserAsync(UserLoginDTO credentials)
@@ -37,8 +39,12 @@ namespace WebAppAgroAPI.Service
                 {
                     return null;
                 }
-                _logger.LogInformation("User {Username} found and verified.", user.Username);
 
+                if (!user.IsActive || user.UserStatus == UserStatus.Suspended)
+                {
+                    throw new EntityNotAuthorizedException("User", "Your account is not active.");
+                }
+                _logger.LogInformation("User {Username} found and verified.", user.Username);
                 return user;
                     
             }
@@ -95,6 +101,7 @@ namespace WebAppAgroAPI.Service
                 throw;
             }
         }
+
 
        
     }

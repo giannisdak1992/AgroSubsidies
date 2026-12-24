@@ -1,5 +1,4 @@
-﻿using Serilog;
-using System.Xml;
+﻿using System.Xml;
 using WebAppAgroAPI.Core;
 using WebAppAgroAPI.Data;
 using WebAppAgroAPI.DTO;
@@ -11,10 +10,11 @@ namespace WebAppAgroAPI.Service
     public class SubsidyApplicationService : ISubsidyApplicationService
     {
         private readonly IUnitOfWork _unitOfWork;
-        private readonly ILogger<SubsidyApplicationService> _logger = new LoggerFactory().AddSerilog().CreateLogger<SubsidyApplicationService>();
-        public SubsidyApplicationService(IUnitOfWork unitOfWork) 
+        private readonly ILogger<SubsidyApplicationService> _logger;
+        public SubsidyApplicationService(IUnitOfWork unitOfWork, ILogger<SubsidyApplicationService> logger) 
         { 
             _unitOfWork = unitOfWork;
+            _logger = logger;
         }
         public async Task<SubsidyApplicationResponseDTO> SubmitApplicationAsync(int userId, SubsidyApplicationInsertDTO dto)
         {
@@ -36,12 +36,22 @@ namespace WebAppAgroAPI.Service
 
                 }
 
+                if (dto.SubsidyType == SubsidyType.Livestock)
+                {
+                    throw new InvalidArgumentException("SubsidyApplication", "Livestock subsidy is not yet supported");
+                }
+
                 if (dto.ParcelIds.Count != dto.ParcelIds.Distinct().Count()) //compare total values with the distinct values. if they are not equal then we have duplicate value
                 {
-                    throw new InvalidArgumentException("SubsidyApplication", "Duplicate parcels are now allowed.");
+                    throw new InvalidArgumentException("SubsidyApplication", "Duplicate parcels are not allowed.");
                 }
 
                 // finding the assosiated parcelId from parcel repository. react sends ids
+
+                if (dto.SubsidyType == null)
+                {
+                    throw new InvalidArgumentException("SubsidyApplication", "SubsidyType cannot be null.");
+                }
 
                 var parcels = new List<Parcel>();
 
@@ -60,13 +70,17 @@ namespace WebAppAgroAPI.Service
                         throw new EntityNotAuthorizedException("Farmer", $"Farmer with farmerId {farmer.Id} is not authorized.");
                     }
 
+                    bool hasActiveApplication = await _unitOfWork.SubsidyApplicationRepository.HasActiveApplicationAsync(parcelId, dto.SubsidyType.Value);
+
+                    if (hasActiveApplication)
+                    {
+                        throw new EntityAlreadyExistsException("SubsidyApplication", $"Parcel {parcelId} already has an active {dto.SubsidyType} application.");
+                    }
+
                     parcels.Add(parcel);
                 }
                
-                if (dto.SubsidyType == null)
-                {
-                    throw new InvalidArgumentException("SubsidyApplication", "SubsidyType cannot be null.");
-                }
+               
                 SubsidyApplication subsidyApplication = new SubsidyApplication
                 {
                     FarmerId = farmer.Id,
@@ -315,7 +329,7 @@ namespace WebAppAgroAPI.Service
                 "Subsidy Application {ApplicationId} evaluated with status {Status} for Farmer {FarmerId}.",
                 subsidyApplication.Id,
                 subsidyApplication.ApplicationStatus,
-                farmer.Id); _logger.LogInformation("Subsidy Application {ApplicationId} is successfully submitted for Farmer {FarmerId}.", subsidyApplication.Id, farmer.Id);
+                farmer.Id);
 
             SubsidyApplicationResponseDTO responseDTO = new SubsidyApplicationResponseDTO
             {
@@ -327,6 +341,8 @@ namespace WebAppAgroAPI.Service
                 RejectionReason = subsidyApplication.RejectionReason
             };
             return responseDTO;
-        }      
+
+        }
+        
     }
 }

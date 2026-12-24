@@ -79,5 +79,15 @@ namespace WebAppAgroAPI.Repositories
                  .Include(p => p.Farmer)
                  .FirstOrDefaultAsync(p => p.Id == parcelId);
         }
+
+        public async Task<Parcel?> GetParcelByCodeAsync(string parcelCode)
+        {
+            return await _context.Parcels.SingleOrDefaultAsync(p => p.ParcelCode == parcelCode);
+        }
+
+        public async Task<bool> RegionalUnitExistsAsync(int id)
+        {
+            return await _context.RegionalUnits.AnyAsync(r => r.Id == id);
+        }
     }
 }

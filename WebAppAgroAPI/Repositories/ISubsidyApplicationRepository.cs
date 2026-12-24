@@ -10,5 +10,7 @@ namespace WebAppAgroAPI.Repositories
         Task<IEnumerable<SubsidyApplication>> GetApplicationsBySubsidyTypeAsync(SubsidyType subsidyType);
 
         Task<SubsidyApplication?> GetApplicationWithDetailsAsync(int applicationId);
+
+        Task<bool> HasActiveApplicationAsync(int parcelId, SubsidyType subsidyType);
     }
 }

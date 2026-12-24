@@ -10,6 +10,8 @@ namespace WebAppAgroAPI.Repositories
 
         Task<Farmer?> GetFarmerByTaxIdAsync(string taxId);
 
+        Task<Farmer?> GetFarmerByPhoneNumberAsync(string phoneNumber);
+
         Task<Farmer?> GetFarmerWithUserAsync(int farmerId);
 
         Task<PaginatedResult<Farmer>> GetAllFarmersFilteredPaginatedAsync(int pageNumber, int pageSize, List<Expression<Func<Farmer, bool>>> predicates);
